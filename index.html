@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategiecontrolling Entwicklungsplan 2030</title>
+<meta name="claude:search" content="Prototyp eines Werkzeugs für das Controlling strategischer Ziele einer Hochschule. Man sieht Handlungsfelder, Ziele und Maßnahmen mit Ampel, Fortschritt, Zeitplan und Statusberichten und kann Maßnahmen gemeinsam pflegen. Dunkelblaues Cockpit mit Fortschrittsbalken, Strategiebaum, Tabelle und Gantt-Zeitachse. Ähnlich einer OKR- oder Balanced-Scorecard-Software, mit Datenmodell für SharePoint-Listen.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich wie ein Controlling-Bericht der Hochschulleitung, die Erkenntnis zuerst
+   IDEA: eine Atlas-Tafel des Entwicklungsplans, Felder als Bänder auf einer gemeinsamen Achse
+   PICTURE: das Cockpit selbst, Ampelband und Fortschritt je Handlungsfeld im ersten Bild
+   COLOUR and TYPE: Tiefsee #0a2540, Himmel #8fd3ff, Weiß, Signal-Pink #ff5c8a, Ampelfarben nur für Status, Hanken Grotesk
+   LAYOUT: dunkles Kopfband mit Befund und Kennzahlen, darunter helle Arbeitsfläche je Ansicht */
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#ffffff,#071a2e);--ink:light-dark(#0b1b2b,#e8f1fa);--mut:light-dark(#566577,#9db0c4);--line:light-dark(#e3e9f0,#1c3452);--card:light-dark(#f6f9fc,#0c2440);--g:light-dark(#1f9d61,#3ccf86);--y:light-dark(#d98a12,#f5b74a);--r:light-dark(#d93a4a,#ff6b78);--n:light-dark(#9aa7b6,#5c718a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}h2{font-size:24px;font-weight:600}h3{font-size:17px;font-weight:600}
+.band{padding:clamp(20px,3.4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--sea);color:#fff;border-color:var(--sea)}.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}.dot.n{background:var(--n)}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--sea);border-radius:5px}
+:root:not([data-theme=light]) .bar>i{background:light-dark(var(--sea),var(--sky))}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.top{background:var(--sea);color:#fff}
+.top .bar{background:rgba(255,255,255,.14)}.top .bar>i{background:var(--sky)!important}
+.brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.brand b{font-size:15px;font-weight:600;letter-spacing:.01em}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#d7e9f7}
+.badge .dot{width:8px;height:8px}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#cfe3f3;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 -3px 0 var(--pink)}
+.find{margin-top:clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.find h1{font-size:clamp(30px,4.4vw,50px);font-weight:300}.find h1 b{font-weight:600}
+.find p{margin:10px 0 0;color:#b9d3e8;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border-top:1px solid rgba(255,255,255,.2);padding-top:14px}
+.kpis div{padding-right:8px}.kpis strong{display:block;font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.1}.kpis span{font-size:13px;color:#b9d3e8}
+.amp{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:18px;gap:2px}.amp i{display:block;height:100%}
+.amp .g{background:#3ccf86}.amp .y{background:#f5b74a}.amp .r{background:#ff6b78}.amp .n{background:#5c718a}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:#cfe3f3}.legend span{display:inline-flex;gap:6px;align-items:center}
+@media(max-width:820px){.find{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}}
+</style>
+<header class="top band" style="padding-bottom:0">
+ <div class="wrap">
+  <div class="brand"><b>Strategiecontrolling · Entwicklungsplan 2030</b><span class="row"><button class="badge" id="reset" hidden style="border:0;cursor:pointer;min-height:32px">Beispieldaten zurücksetzen</button><span class="badge" id="conn"><i class="dot n"></i>Verbinde …</span></span></div>
+  <div id="hero"></div>
+  <nav id="nav" aria-label="Ansichten">
+   <a href="#cockpit">Cockpit</a><a href="#baum">Strategiebaum</a><a href="#massnahmen">Maßnahmen</a><a href="#zeitplan">Zeitplan</a><a href="#m365">M365-Anbindung</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{padding-top:clamp(20px,3vw,36px)}
+.sect{margin-bottom:36px}.sect>h2{margin-bottom:6px}.sect>.mut{margin:0 0 16px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.hfrow{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-inline:0;border-top:0;text-align:left;width:100%}
+.hfrow:hover h3{text-decoration:underline}.hfrow .cnt{grid-column:1/-1;display:flex;gap:14px;font-size:13px;color:var(--mut)}.hfrow .cnt span{display:inline-flex;gap:5px;align-items:center}
+.hfrow .pct{text-align:right;font-weight:600}
+.att{list-style:none;margin:0;padding:0}.att li{border-bottom:1px solid var(--line)}
+.att button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:12px 4px;width:100%;cursor:pointer;align-items:baseline}
+.att button:focus-visible{outline:3px solid var(--pink)}.att b{font-weight:600}.att .why{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.r{color:var(--r);border-color:currentColor}.chip.y{color:var(--y);border-color:currentColor}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<main class="band" style="padding-top:28px"><div class="wrap" id="view"></div></main>
+
+<style>
+.tree details{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;background:var(--card)}
+.tree summary{cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center;list-style:none;min-height:44px}
+.tree summary::-webkit-details-marker{display:none}.tree summary h3{font-size:19px;flex:1}
+.tree summary .bar{width:min(180px,30vw)}
+.ziel{padding:12px 18px 14px;border-top:1px solid var(--line)}
+.ind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:14px;margin:6px 0 10px}
+.track{position:relative;height:10px;border-radius:5px;background:var(--line);grid-column:1/-1}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--pink)}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) 120px 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);cursor:pointer;width:100%;background:none;border-inline:0;border-bottom:0;text-align:left}
+.mrow:hover .t{text-decoration:underline}.mrow .who{grid-column:2;font-size:13px;color:var(--mut)}
+@media(max-width:560px){.mrow{grid-template-columns:auto minmax(0,1fr) 44px}.mrow .bar{display:none}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.filters input,.filters select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.filters input{flex:1 1 220px}
+table{width:100%;border-collapse:collapse}th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
+td.r{text-align:right}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+</style>
+
+<style>
+.gantt{position:relative;--lab:270px}
+.gh,.gr{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);gap:12px;align-items:center}
+.gh{position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:2px solid var(--line);font-size:13px;color:var(--mut)}
+.yrs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.yrs span{padding:6px 0 6px 6px;border-left:1px solid var(--line)}
+.gg{font-weight:600;padding:18px 0 6px;display:flex;gap:8px;align-items:center}
+.gr{padding:3px 0;cursor:pointer;background:none;border:0;width:100%;text-align:left}
+.gr .l{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane{position:relative;height:26px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),var(--line) calc(100%/6 - 1px) calc(100%/6))}
+.gb{position:absolute;top:4px;bottom:4px;border-radius:6px;background:color-mix(in srgb,var(--c) 28%,transparent);border:1px solid var(--c);overflow:hidden}
+.gb i{display:block;height:100%;background:var(--c)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--pink);z-index:1;pointer-events:none}
+@media(max-width:640px){.gantt{--lab:0px}.gr,.gh{grid-template-columns:minmax(0,1fr);gap:0}.gh>div:first-child{display:none}.gr .l{padding-top:6px}}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.maps section{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+.maps table td,.maps table th{padding:6px 8px;font-size:14px}.maps code{overflow-wrap:normal;word-break:normal}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;border-top:3px solid var(--sea);padding-top:12px}
+:root:not([data-theme=light]) .steps li{border-color:light-dark(var(--sea),var(--sky))}
+.steps li::before{content:counter(s);font-size:30px;font-weight:300;display:block;line-height:1}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(4,14,26,.45);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);background:var(--bg);z-index:21;overflow-y:auto;box-shadow:-20px 0 60px rgba(0,0,0,.25);padding:20px clamp(16px,3vw,28px) 40px;animation:in .2s ease-out}
+@keyframes in{from{transform:translateX(30px);opacity:0}}
+.dh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.drawer h2{font-size:24px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label,.f legend{font-size:13px;font-weight:600;color:var(--mut)}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px;width:100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+fieldset{border:0;padding:0;margin:0 0 12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer;font-weight:500;color:var(--ink)}
+.seg input{width:auto;min-height:0}.seg label:has(input:checked){border-color:var(--ink);background:var(--card)}
+.zl{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.zl label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:14px;color:var(--ink);font-weight:400}.zl input{width:auto;min-height:0;margin-top:4px}
+.zl b{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.hist{list-style:none;margin:0;padding:0}.hist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.hist p{grid-column:2/-1;margin:0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:12px 18px;border-radius:12px;z-index:30;font-size:15px;max-width:90vw}
+.ro .edit{display:none}
+</style>
+<div id="drawer"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script type="application/json" id="seed">{"handlungsfelder":{"hf1":{"Title":"Studium und Lehre","Verantwortlich":"Prorektorat Lehre","Farbe":"#2f7de1","Sortierung":0},"hf2":{"Title":"Forschung und Transfer","Verantwortlich":"Prorektorat Forschung","Farbe":"#8b5cf6","Sortierung":1},"hf3":{"Title":"Weiterbildung","Verantwortlich":"Prorektorat Weiterbildung","Farbe":"#0ea5a4","Sortierung":2},"hf4":{"Title":"Internationalisierung","Verantwortlich":"Prorektorat Internationales","Farbe":"#f08c2e","Sortierung":3},"hf5":{"Title":"Digitalisierung und Verwaltung","Verantwortlich":"Kanzler","Farbe":"#475569","Sortierung":4},"hf6":{"Title":"Nachhaltigkeit und Campus","Verantwortlich":"Kanzler","Farbe":"#3f9b4f","Sortierung":5}},"ziele":{"z1":{"Title":"Studienerfolg erhöhen","HandlungsfeldId":"hf1","Indikator":"Abbruchquote Bachelor","Einheit":"%","Ausgangswert":26,"Istwert":24.5,"Zielwert":20,"Richtung":"senken","Zieljahr":2030},"z2":{"Title":"Digital gestützte Lehre ausbauen","HandlungsfeldId":"hf1","Indikator":"Module mit digitalen Lernangeboten","Einheit":"%","Ausgangswert":55,"Istwert":59.9,"Zielwert":80,"Richtung":"steigern","Zieljahr":2030},"z3":{"Title":"Studienangebot zukunftsfähig aufstellen","HandlungsfeldId":"hf1","Indikator":"Neue oder überarbeitete Studiengänge","Einheit":"Anzahl","Ausgangswert":1,"Istwert":2.0,"Zielwert":4,"Richtung":"steigern","Zieljahr":2030},"z4":{"Title":"Drittmittel steigern","HandlungsfeldId":"hf2","Indikator":"Drittmittel pro Jahr","Einheit":"Mio €","Ausgangswert":4.4,"Istwert":4.7,"Zielwert":6.0,"Richtung":"steigern","Zieljahr":2030},"z5":{"Title":"Transfer in die Region stärken","HandlungsfeldId":"hf2","Indikator":"Kooperationsprojekte mit Unternehmen","Einheit":"Anzahl","Ausgangswert":27,"Istwert":31.0,"Zielwert":40,"Richtung":"steigern","Zieljahr":2030},"z6":{"Title":"Weiterbildungsangebot ausbauen","HandlungsfeldId":"hf3","Indikator":"Zertifikatsangebote","Einheit":"Anzahl","Ausgangswert":7,"Istwert":8.3,"Zielwert":12,"Richtung":"steigern","Zieljahr":2030},"z7":{"Title":"Internationale Mobilität erhöhen","HandlungsfeldId":"hf4","Indikator":"Outgoing-Quote","Einheit":"%","Ausgangswert":14,"Istwert":15.8,"Zielwert":25,"Richtung":"steigern","Zieljahr":2030},"z8":{"Title":"Internationale Studierende gewinnen","HandlungsfeldId":"hf4","Indikator":"Anteil internationaler Studierender","Einheit":"%","Ausgangswert":8,"Istwert":9.2,"Zielwert":12,"Richtung":"steigern","Zieljahr":2030},"z9":{"Title":"Verwaltungsprozesse digitalisieren","HandlungsfeldId":"hf5","Indikator":"Digitalisierte Kernprozesse","Einheit":"Anzahl","Ausgangswert":12,"Istwert":14.9,"Zielwert":30,"Richtung":"steigern","Zieljahr":2030},"z10":{"Title":"KI-Kompetenz in der Hochschule aufbauen","HandlungsfeldId":"hf5","Indikator":"Geschulte Beschäftigte","Einheit":"Anzahl","Ausgangswert":140,"Istwert":184.8,"Zielwert":300,"Richtung":"steigern","Zieljahr":2030},"z11":{"Title":"Klimaneutralität vorbereiten","HandlungsfeldId":"hf6","Indikator":"CO₂-Reduktion ggü. 2019","Einheit":"%","Ausgangswert":22,"Istwert":26.8,"Zielwert":50,"Richtung":"steigern","Zieljahr":2030},"z12":{"Title":"Nachhaltigkeit in der Lehre verankern","HandlungsfeldId":"hf6","Indikator":"Studiengänge mit Nachhaltigkeitsmodul","Einheit":"%","Ausgangswert":60,"Istwert":67.1,"Zielwert":100,"Richtung":"steigern","Zieljahr":2030}},"massnahmen":{"m1":{"Title":"Frühwarnsystem Studienverlauf einführen","ZielIds":["z1"],"Verantwortlich":"Dezernat Studium","Organisationseinheit":"Studierendenservice","Startdatum":"2025-03-01","Enddatum":"2027-06-30","Status":"In Umsetzung","Ampel":"Gelb","Fortschritt":45,"NaechsterSchritt":"Datenschutzprüfung abschließen","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-12-02"},"m2":{"Title":"Mentoring in der Studieneingangsphase","ZielIds":["z1"],"Verantwortlich":"Prorektorat Lehre","Organisationseinheit":"Fakultäten","Startdatum":"2025-01-01","Enddatum":"2026-09-30","Status":"Abgeschlossen","Ampel":"Grün","Fortschritt":100,"NaechsterSchritt":"","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-06-30"},"m3":{"Title":"Digitale Brückenkurse Mathematik","ZielIds":["z1","z2"],"Verantwortlich":"Fakultät Technik","Organisationseinheit":"Hochschuldidaktik","Startdatum":"2025-09-01","Enddatum":"2027-03-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":60,"NaechsterSchritt":"Pilot im Sommersemester auswerten","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-10-15"},"m4":{"Title":"Lehrinnovationsfonds digitale Lehre","ZielIds":["z2"],"Verantwortlich":"Prorektorat Lehre","Organisationseinheit":"Hochschuldidaktik","Startdatum":"2025-04-01","Enddatum":"2030-12-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":35,"NaechsterSchritt":"Zweite Ausschreibungsrunde","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-11-05"},"m5":{"Title":"KI-Leitlinien für Lehre und Prüfungen","ZielIds":["z2","z10"],"Verantwortlich":"Prorektorat Lehre","Organisationseinheit":"Digitale Lehre","Startdatum":"2025-06-01","Enddatum":"2026-06-30","Status":"Abgeschlossen","Ampel":"Grün","Fortschritt":100,"NaechsterSchritt":"","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-06-30"},"m6":{"Title":"Neues Lernmanagementsystem einführen","ZielIds":["z2","z9"],"Verantwortlich":"Rechenzentrum","Organisationseinheit":"Rechenzentrum","Startdatum":"2026-01-01","Enddatum":"2028-03-31","Status":"Verzögert","Ampel":"Rot","Fortschritt":15,"NaechsterSchritt":"Ausschreibung neu aufsetzen","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-12-02"},"m7":{"Title":"Masterstudiengang Data Science konzipieren","ZielIds":["z3"],"Verantwortlich":"Fakultät Wirtschaft","Organisationseinheit":"Fakultät Wirtschaft","Startdatum":"2025-10-01","Enddatum":"2027-10-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":40,"NaechsterSchritt":"Modulhandbuch in den Senat","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-10-15"},"m8":{"Title":"Review des Studiengangsportfolios","ZielIds":["z3"],"Verantwortlich":"Prorektorat Lehre","Organisationseinheit":"Qualitätsmanagement","Startdatum":"2026-03-01","Enddatum":"2026-12-31","Status":"In Umsetzung","Ampel":"Gelb","Fortschritt":70,"NaechsterSchritt":"Rektoratsvorlage im Januar","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-11-05"},"m9":{"Title":"Forschungsservice-Stelle einrichten","ZielIds":["z4"],"Verantwortlich":"Prorektorat Forschung","Organisationseinheit":"Forschungsservice","Startdatum":"2025-01-01","Enddatum":"2025-12-31","Status":"Abgeschlossen","Ampel":"Grün","Fortschritt":100,"NaechsterSchritt":"","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2025-12-31"},"m10":{"Title":"Antragswerkstatt EU-Förderung","ZielIds":["z4"],"Verantwortlich":"Prorektorat Forschung","Organisationseinheit":"Forschungsservice","Startdatum":"2026-01-01","Enddatum":"2028-12-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":30,"NaechsterSchritt":"Zweite Kohorte starten","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-11-05"},"m11":{"Title":"Forschungsschwerpunkt Energie und Bau ausbauen","ZielIds":["z4","z11"],"Verantwortlich":"Fakultät Technik","Organisationseinheit":"Fakultät Technik","Startdatum":"2025-06-01","Enddatum":"2029-12-31","Status":"In Umsetzung","Ampel":"Gelb","Fortschritt":25,"NaechsterSchritt":"Berufungsverfahren abschließen","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-11-20"},"m12":{"Title":"Transferplattform Region aufbauen","ZielIds":["z5"],"Verantwortlich":"Prorektorat Forschung","Organisationseinheit":"Transferzentrum","Startdatum":"2026-02-01","Enddatum":"2027-06-30","Status":"Verzögert","Ampel":"Gelb","Fortschritt":20,"NaechsterSchritt":"Partnerverträge klären","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-06-30"},"m13":{"Title":"Startup-Lab und Gründungsberatung","ZielIds":["z5"],"Verantwortlich":"Prorektorat Forschung","Organisationseinheit":"Transferzentrum","Startdatum":"2025-04-01","Enddatum":"2027-12-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":55,"NaechsterSchritt":"Räume im Gebäude C beziehen","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-12-02"},"m14":{"Title":"Berufsbegleitende Zertifikatsprogramme","ZielIds":["z6"],"Verantwortlich":"Prorektorat Weiterbildung","Organisationseinheit":"Weiterbildungsakademie","Startdatum":"2025-09-01","Enddatum":"2028-12-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":40,"NaechsterSchritt":"Zwei Programme akkreditieren","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-11-05"},"m15":{"Title":"Rahmen für Micro-Credentials","ZielIds":["z6"],"Verantwortlich":"Prorektorat Weiterbildung","Organisationseinheit":"Weiterbildungsakademie","Startdatum":"2026-06-01","Enddatum":"2027-12-31","Status":"Nicht begonnen","Ampel":"Gelb","Fortschritt":0,"NaechsterSchritt":"Arbeitsgruppe benennen","Prioritaet":"Niedrig","Bemerkung":""},"m16":{"Title":"Mobilitätsfenster in allen Bachelor-Curricula","ZielIds":["z7"],"Verantwortlich":"Prorektorat Internationales","Organisationseinheit":"International Office","Startdatum":"2025-10-01","Enddatum":"2028-09-30","Status":"In Umsetzung","Ampel":"Gelb","Fortschritt":30,"NaechsterSchritt":"Abstimmung mit den Fakultäten","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-06-30"},"m17":{"Title":"Netzwerk der Partnerhochschulen erweitern","ZielIds":["z7","z8"],"Verantwortlich":"Prorektorat Internationales","Organisationseinheit":"International Office","Startdatum":"2025-01-01","Enddatum":"2030-12-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":50,"NaechsterSchritt":"Drei neue Abkommen","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-10-15"},"m18":{"Title":"Englischsprachiges Studienangebot","ZielIds":["z8"],"Verantwortlich":"Prorektorat Internationales","Organisationseinheit":"Fakultäten","Startdatum":"2026-04-01","Enddatum":"2029-09-30","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":15,"NaechsterSchritt":"Bedarfsanalyse abschließen","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-06-30"},"m19":{"Title":"Welcome Service für internationale Studierende","ZielIds":["z8"],"Verantwortlich":"Prorektorat Internationales","Organisationseinheit":"International Office","Startdatum":"2025-03-01","Enddatum":"2026-03-31","Status":"Abgeschlossen","Ampel":"Grün","Fortschritt":100,"NaechsterSchritt":"","Prioritaet":"Niedrig","Bemerkung":"","Geaendert":"2025-12-31"},"m20":{"Title":"E-Akte und digitaler Beschaffungsworkflow","ZielIds":["z9"],"Verantwortlich":"Kanzler","Organisationseinheit":"Haushalt und Beschaffung","Startdatum":"2025-07-01","Enddatum":"2027-06-30","Status":"In Umsetzung","Ampel":"Gelb","Fortschritt":40,"NaechsterSchritt":"Schnittstelle zum Haushaltssystem","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-11-05"},"m21":{"Title":"Online-Antragsverfahren für Studierende","ZielIds":["z9"],"Verantwortlich":"Dezernat Studium","Organisationseinheit":"Studierendenservice","Startdatum":"2025-04-01","Enddatum":"2026-10-31","Status":"Verzögert","Ampel":"Rot","Fortschritt":70,"NaechsterSchritt":"Abnahme durch Datenschutz","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-10-15"},"m22":{"Title":"KI-Literacy-Programm für Beschäftigte","ZielIds":["z10"],"Verantwortlich":"Kanzler","Organisationseinheit":"Personalentwicklung","Startdatum":"2025-09-01","Enddatum":"2027-12-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":55,"NaechsterSchritt":"Bootcamp im Frühjahr","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-11-05"},"m23":{"Title":"Freigabeprozess für KI-Anwendungen","ZielIds":["z10","z9"],"Verantwortlich":"Kanzler","Organisationseinheit":"Datenschutz und IT-Sicherheit","Startdatum":"2026-05-01","Enddatum":"2027-03-31","Status":"In Umsetzung","Ampel":"Gelb","Fortschritt":25,"NaechsterSchritt":"Tool-Katalog veröffentlichen","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-11-20"},"m24":{"Title":"Energetische Sanierung Gebäude B","ZielIds":["z11"],"Verantwortlich":"Kanzler","Organisationseinheit":"Gebäudemanagement","Startdatum":"2026-01-01","Enddatum":"2029-06-30","Status":"In Umsetzung","Ampel":"Rot","Fortschritt":10,"NaechsterSchritt":"Landesmittel noch nicht bewilligt","Prioritaet":"Hoch","Bemerkung":"","Geaendert":"2026-06-30"},"m25":{"Title":"Photovoltaik auf Dachflächen","ZielIds":["z11"],"Verantwortlich":"Kanzler","Organisationseinheit":"Gebäudemanagement","Startdatum":"2025-05-01","Enddatum":"2026-12-31","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":85,"NaechsterSchritt":"Inbetriebnahme Dach A","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-10-15"},"m26":{"Title":"Nachhaltigkeitsmodul in Curricula verankern","ZielIds":["z12"],"Verantwortlich":"Prorektorat Lehre","Organisationseinheit":"Fakultäten","Startdatum":"2026-01-01","Enddatum":"2028-09-30","Status":"In Umsetzung","Ampel":"Grün","Fortschritt":30,"NaechsterSchritt":"Musterbaustein bereitstellen","Prioritaet":"Mittel","Bemerkung":"","Geaendert":"2026-10-15"},"m27":{"Title":"Mobilitätskonzept für den Campus","ZielIds":["z11"],"Verantwortlich":"Kanzler","Organisationseinheit":"Gebäudemanagement","Startdatum":"2027-01-01","Enddatum":"2028-12-31","Status":"Nicht begonnen","Ampel":"Grün","Fortschritt":0,"NaechsterSchritt":"Start 2027","Prioritaet":"Niedrig","Bemerkung":""},"m28":{"Title":"Green Office einrichten","ZielIds":["z12","z11"],"Verantwortlich":"Kanzler","Organisationseinheit":"Nachhaltigkeitsbüro","Startdatum":"2025-04-01","Enddatum":"2025-12-31","Status":"Abgeschlossen","Ampel":"Grün","Fortschritt":100,"NaechsterSchritt":"","Prioritaet":"Niedrig","Bemerkung":"","Geaendert":"2025-12-31"}},"statusberichte":{"m1-2025-12-31":{"MassnahmeId":"m1","Stichtag":"2025-12-31","Fortschritt":15,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m1-2026-06-30":{"MassnahmeId":"m1","Stichtag":"2026-06-30","Fortschritt":30,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m1-2026-12-02":{"MassnahmeId":"m1","Stichtag":"2026-12-02","Fortschritt":45,"Ampel":"Gelb","Kommentar":"Datenschutzprüfung abschließen","ErstelltVon":""},"m2-2025-12-31":{"MassnahmeId":"m2","Stichtag":"2025-12-31","Fortschritt":33,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m2-2026-06-30":{"MassnahmeId":"m2","Stichtag":"2026-06-30","Fortschritt":100,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m3-2025-12-31":{"MassnahmeId":"m3","Stichtag":"2025-12-31","Fortschritt":20,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m3-2026-06-30":{"MassnahmeId":"m3","Stichtag":"2026-06-30","Fortschritt":40,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m3-2026-10-15":{"MassnahmeId":"m3","Stichtag":"2026-10-15","Fortschritt":60,"Ampel":"Grün","Kommentar":"Pilot im Sommersemester auswerten","ErstelltVon":""},"m4-2025-12-31":{"MassnahmeId":"m4","Stichtag":"2025-12-31","Fortschritt":12,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m4-2026-06-30":{"MassnahmeId":"m4","Stichtag":"2026-06-30","Fortschritt":23,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m4-2026-11-05":{"MassnahmeId":"m4","Stichtag":"2026-11-05","Fortschritt":35,"Ampel":"Grün","Kommentar":"Zweite Ausschreibungsrunde","ErstelltVon":""},"m5-2025-12-31":{"MassnahmeId":"m5","Stichtag":"2025-12-31","Fortschritt":33,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m5-2026-06-30":{"MassnahmeId":"m5","Stichtag":"2026-06-30","Fortschritt":100,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m6-2026-06-30":{"MassnahmeId":"m6","Stichtag":"2026-06-30","Fortschritt":8,"Ampel":"Gelb","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m6-2026-12-02":{"MassnahmeId":"m6","Stichtag":"2026-12-02","Fortschritt":15,"Ampel":"Rot","Kommentar":"Ausschreibung neu aufsetzen","ErstelltVon":""},"m7-2025-12-31":{"MassnahmeId":"m7","Stichtag":"2025-12-31","Fortschritt":13,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m7-2026-06-30":{"MassnahmeId":"m7","Stichtag":"2026-06-30","Fortschritt":27,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m7-2026-10-15":{"MassnahmeId":"m7","Stichtag":"2026-10-15","Fortschritt":40,"Ampel":"Grün","Kommentar":"Modulhandbuch in den Senat","ErstelltVon":""},"m8-2026-06-30":{"MassnahmeId":"m8","Stichtag":"2026-06-30","Fortschritt":35,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m8-2026-11-05":{"MassnahmeId":"m8","Stichtag":"2026-11-05","Fortschritt":70,"Ampel":"Gelb","Kommentar":"Rektoratsvorlage im Januar","ErstelltVon":""},"m9-2025-12-31":{"MassnahmeId":"m9","Stichtag":"2025-12-31","Fortschritt":100,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m10-2026-06-30":{"MassnahmeId":"m10","Stichtag":"2026-06-30","Fortschritt":15,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m10-2026-11-05":{"MassnahmeId":"m10","Stichtag":"2026-11-05","Fortschritt":30,"Ampel":"Grün","Kommentar":"Zweite Kohorte starten","ErstelltVon":""},"m11-2025-12-31":{"MassnahmeId":"m11","Stichtag":"2025-12-31","Fortschritt":8,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m11-2026-06-30":{"MassnahmeId":"m11","Stichtag":"2026-06-30","Fortschritt":17,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m11-2026-11-20":{"MassnahmeId":"m11","Stichtag":"2026-11-20","Fortschritt":25,"Ampel":"Gelb","Kommentar":"Berufungsverfahren abschließen","ErstelltVon":""},"m12-2026-06-30":{"MassnahmeId":"m12","Stichtag":"2026-06-30","Fortschritt":20,"Ampel":"Gelb","Kommentar":"Partnerverträge klären","ErstelltVon":""},"m13-2025-12-31":{"MassnahmeId":"m13","Stichtag":"2025-12-31","Fortschritt":18,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m13-2026-06-30":{"MassnahmeId":"m13","Stichtag":"2026-06-30","Fortschritt":37,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m13-2026-12-02":{"MassnahmeId":"m13","Stichtag":"2026-12-02","Fortschritt":55,"Ampel":"Grün","Kommentar":"Räume im Gebäude C beziehen","ErstelltVon":""},"m14-2025-12-31":{"MassnahmeId":"m14","Stichtag":"2025-12-31","Fortschritt":13,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m14-2026-06-30":{"MassnahmeId":"m14","Stichtag":"2026-06-30","Fortschritt":27,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m14-2026-11-05":{"MassnahmeId":"m14","Stichtag":"2026-11-05","Fortschritt":40,"Ampel":"Grün","Kommentar":"Zwei Programme akkreditieren","ErstelltVon":""},"m16-2025-12-31":{"MassnahmeId":"m16","Stichtag":"2025-12-31","Fortschritt":15,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m16-2026-06-30":{"MassnahmeId":"m16","Stichtag":"2026-06-30","Fortschritt":30,"Ampel":"Gelb","Kommentar":"Abstimmung mit den Fakultäten","ErstelltVon":""},"m17-2025-12-31":{"MassnahmeId":"m17","Stichtag":"2025-12-31","Fortschritt":17,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m17-2026-06-30":{"MassnahmeId":"m17","Stichtag":"2026-06-30","Fortschritt":33,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m17-2026-10-15":{"MassnahmeId":"m17","Stichtag":"2026-10-15","Fortschritt":50,"Ampel":"Grün","Kommentar":"Drei neue Abkommen","ErstelltVon":""},"m18-2026-06-30":{"MassnahmeId":"m18","Stichtag":"2026-06-30","Fortschritt":15,"Ampel":"Grün","Kommentar":"Bedarfsanalyse abschließen","ErstelltVon":""},"m19-2025-12-31":{"MassnahmeId":"m19","Stichtag":"2025-12-31","Fortschritt":100,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m20-2025-12-31":{"MassnahmeId":"m20","Stichtag":"2025-12-31","Fortschritt":13,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m20-2026-06-30":{"MassnahmeId":"m20","Stichtag":"2026-06-30","Fortschritt":27,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m20-2026-11-05":{"MassnahmeId":"m20","Stichtag":"2026-11-05","Fortschritt":40,"Ampel":"Gelb","Kommentar":"Schnittstelle zum Haushaltssystem","ErstelltVon":""},"m21-2025-12-31":{"MassnahmeId":"m21","Stichtag":"2025-12-31","Fortschritt":23,"Ampel":"Gelb","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m21-2026-06-30":{"MassnahmeId":"m21","Stichtag":"2026-06-30","Fortschritt":47,"Ampel":"Gelb","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m21-2026-10-15":{"MassnahmeId":"m21","Stichtag":"2026-10-15","Fortschritt":70,"Ampel":"Rot","Kommentar":"Abnahme durch Datenschutz","ErstelltVon":""},"m22-2025-12-31":{"MassnahmeId":"m22","Stichtag":"2025-12-31","Fortschritt":18,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m22-2026-06-30":{"MassnahmeId":"m22","Stichtag":"2026-06-30","Fortschritt":37,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m22-2026-11-05":{"MassnahmeId":"m22","Stichtag":"2026-11-05","Fortschritt":55,"Ampel":"Grün","Kommentar":"Bootcamp im Frühjahr","ErstelltVon":""},"m23-2026-06-30":{"MassnahmeId":"m23","Stichtag":"2026-06-30","Fortschritt":12,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m23-2026-11-20":{"MassnahmeId":"m23","Stichtag":"2026-11-20","Fortschritt":25,"Ampel":"Gelb","Kommentar":"Tool-Katalog veröffentlichen","ErstelltVon":""},"m24-2026-06-30":{"MassnahmeId":"m24","Stichtag":"2026-06-30","Fortschritt":10,"Ampel":"Rot","Kommentar":"Landesmittel noch nicht bewilligt","ErstelltVon":""},"m25-2025-12-31":{"MassnahmeId":"m25","Stichtag":"2025-12-31","Fortschritt":28,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m25-2026-06-30":{"MassnahmeId":"m25","Stichtag":"2026-06-30","Fortschritt":57,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m25-2026-10-15":{"MassnahmeId":"m25","Stichtag":"2026-10-15","Fortschritt":85,"Ampel":"Grün","Kommentar":"Inbetriebnahme Dach A","ErstelltVon":""},"m26-2026-06-30":{"MassnahmeId":"m26","Stichtag":"2026-06-30","Fortschritt":15,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""},"m26-2026-10-15":{"MassnahmeId":"m26","Stichtag":"2026-10-15","Fortschritt":30,"Ampel":"Grün","Kommentar":"Musterbaustein bereitstellen","ErstelltVon":""},"m28-2025-12-31":{"MassnahmeId":"m28","Stichtag":"2025-12-31","Fortschritt":100,"Ampel":"Grün","Kommentar":"Planmäßiger Zwischenstand","ErstelltVon":""}}}</script>
+<script>
+{
+const SEED=JSON.parse(document.getElementById('seed').textContent);
+const COLS=['handlungsfelder','ziele','massnahmen','statusberichte'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dt=new Date();const TODAY=`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const ddiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fmt=s=>s?`${s.slice(8,10)}.${s.slice(5,7)}.${s.slice(0,4)}`:'–';
+const fnum=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:1});
+const AK={Grün:'g',Gelb:'y',Rot:'r'};
+const STATUS=['Nicht begonnen','In Umsetzung','Verzögert','Abgeschlossen','Zurückgestellt'];
+const PRIO=['Hoch','Mittel','Niedrig'];
+const STALE_DAYS=120;
+let S=JSON.parse(JSON.stringify(SEED));
+let A,canWrite=true,meId='',usr=null,DL=null;
+const F={q:'',hf:'',amp:'',st:'',who:''};
+
+/* ---------- Adapter: Demo im Speicher, Claude-Datenbank, später Microsoft Graph ---------- */
+const STANDALONE=typeof window.claude==='undefined',LS='strategiecontrolling-demo-v1';
+const persist=()=>{if(STANDALONE)try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
+if(STANDALONE)try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x&&COLS.every(k=>x[k]))S=x}catch{}
+const Demo={mode:'demo',label:'Demo-Daten · Änderungen nur in diesem Fenster',
+ async save(c,id,d){S[c][id]=d;persist();render()},async del(c,id){delete S[c][id];persist();render()}};
+function DbAdapter(db){return{mode:'db',label:'Gemeinsame Datenbank · live',
+ async save(c,id,d){await db.collection(c).doc(id).set(d)},async del(c,id){await db.collection(c).doc(id).delete()}}}
+A=Demo;
+
+/* ---------- Ableitungen ---------- */
+const M=()=>Object.entries(S.massnahmen).map(([id,m])=>({id,...m}));
+const hfOf=m=>{const z=S.ziele[(m.ZielIds||[])[0]];return z?z.HandlungsfeldId:''};
+const lastRep=id=>Object.values(S.statusberichte).filter(b=>b.MassnahmeId===id).sort((a,b)=>a.Stichtag<b.Stichtag?1:-1)[0];
+const isOver=m=>m.Status!=='Abgeschlossen'&&m.Status!=='Zurückgestellt'&&m.Enddatum&&m.Enddatum<TODAY;
+const isStale=m=>(m.Status==='In Umsetzung'||m.Status==='Verzögert')&&(!m.Geaendert||ddiff(m.Geaendert,TODAY)>STALE_DAYS);
+const ampKey=m=>m.Status==='Abgeschlossen'?'g':m.Status==='Nicht begonnen'||m.Status==='Zurückgestellt'?'n':(AK[m.Ampel]||'n');
+const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+(+x||0),0)/a.length):0;
+const zielPct=z=>{const span=z.Zielwert-z.Ausgangswert;return span?Math.max(0,Math.min(100,Math.round((z.Istwert-z.Ausgangswert)/span*100))):0};
+const sev=m=>({r:0,y:1,g:3,n:4})[ampKey(m)]-(isOver(m)?.5:0)-(isStale(m)?.2:0);
+const hfList=()=>Object.entries(S.handlungsfelder).map(([id,h])=>({id,...h})).sort((a,b)=>(a.Sortierung??0)-(b.Sortierung??0));
+
+/* ---------- Kopf mit Befund ---------- */
+function hero(){
+ const ms=M(),act=ms.filter(m=>m.Status!=='Abgeschlossen'&&m.Status!=='Zurückgestellt'),k={g:0,y:0,r:0,n:0};
+ ms.forEach(m=>k[ampKey(m)]++);
+ const run=act.filter(m=>m.Status!=='Nicht begonnen'),ok=run.filter(m=>ampKey(m)==='g').length;
+ const done=ms.filter(m=>m.Status==='Abgeschlossen').length,red=ms.filter(m=>ampKey(m)==='r').length;
+ const over=ms.filter(isOver).length,stale=ms.filter(isStale).length,t=ms.length||1;
+ $('#hero').innerHTML=`<div class="find"><div><h1><b>${ok} von ${run.length}</b> laufenden Maßnahmen liegen im Plan</h1>
+ <p>${red} kritisch · ${over} über dem Endtermin · ${stale} ohne Update seit über ${STALE_DAYS} Tagen</p></div>
+ <div><div class="kpis"><div><strong class="num">${ms.length}</strong><span>Maßnahmen</span></div><div><strong class="num">${avg(ms.map(m=>m.Fortschritt))} %</strong><span>Ø Fortschritt</span></div>
+ <div><strong class="num">${done}</strong><span>abgeschlossen</span></div><div><strong class="num">${Object.keys(S.ziele).length}</strong><span>Ziele</span></div></div>
+ <div class="amp" role="img" aria-label="Ampelverteilung">${['g','y','r','n'].map(x=>k[x]?`<i class="${x}" style="width:${k[x]/t*100}%"></i>`:'').join('')}</div>
+ <div class="legend"><span><i class="dot g"></i>${k.g} im Plan</span><span><i class="dot y"></i>${k.y} mit Risiko</span><span><i class="dot r"></i>${k.r} kritisch</span><span><i class="dot n"></i>${k.n} nicht gestartet</span></div></div></div>
+ <p class="small" style="color:#9fbbd3;margin:18px 0 0">Prototyp mit erfundenen Beispieldaten einer Hochschule für angewandte Wissenschaften. Stand ${fmt(TODAY)}.</p>`;
+}
+
+/* ---------- Ansichten ---------- */
+function vCockpit(){
+ const ms=M();
+ const rows=hfList().map(h=>{const mm=ms.filter(m=>hfOf(m)===h.id),c={g:0,y:0,r:0,n:0};mm.forEach(m=>c[ampKey(m)]++);const p=avg(mm.map(m=>m.Fortschritt));
+  return`<button class="hfrow" data-hf="${esc(h.id)}"><div><h3><i class="dot" style="background:${esc(h.Farbe)}"></i> ${esc(h.Title)}</h3><div class="small mut">${esc(h.Verantwortlich)} · ${mm.length} Maßnahmen</div></div><div class="pct num">${p} %</div>
+  <div class="bar" style="grid-column:1/-1"><i style="width:${p}%"></i></div><div class="cnt"><span><i class="dot g"></i>${c.g}</span><span><i class="dot y"></i>${c.y}</span><span><i class="dot r"></i>${c.r}</span><span><i class="dot n"></i>${c.n}</span></div></button>`}).join('');
+ const att=ms.filter(m=>ampKey(m)==='r'||isOver(m)||isStale(m)).sort((a,b)=>sev(a)-sev(b));
+ const li=att.map(m=>`<li><button data-m="${esc(m.id)}"><i class="dot ${ampKey(m)}"></i><b>${esc(m.Title)}</b><span class="why">${ampKey(m)==='r'?'<span class="chip r">Ampel rot</span>':''}${isOver(m)?`<span class="chip r">Endtermin ${fmt(m.Enddatum)} überschritten</span>`:''}${isStale(m)?`<span class="chip y">letztes Update ${m.Geaendert?fmt(m.Geaendert):'fehlt'}</span>`:''}<span class="chip">${esc(m.Verantwortlich)}</span></span></button></li>`).join('');
+ return`<div class="two"><section class="sect"><h2>Fortschritt je Handlungsfeld</h2><p class="mut">Durchschnittlicher Umsetzungsstand der Maßnahmen. Ein Klick filtert die Maßnahmenliste.</p>${rows}</section>
+ <section class="sect"><h2>Braucht Aufmerksamkeit</h2><p class="mut">${att.length} Maßnahmen sind rot, überfällig oder ohne aktuelles Update.</p><ul class="att">${li||'<li class="mut" style="padding:12px 0">Nichts offen.</li>'}</ul>
+ <p class="note">Regel im Prototyp: ohne Statusbericht seit ${STALE_DAYS} Tagen gilt eine laufende Maßnahme als nicht aktuell.</p></section></div>`;
+}
+function vBaum(){
+ const ms=M();
+ return`<section class="sect"><h2>Strategiebaum</h2><p class="mut">Handlungsfeld → Ziel mit Indikator → Maßnahmen. Der pinke Balken zeigt, wie weit der Indikator vom Ausgangs- zum Zielwert gekommen ist.</p><div class="tree">${hfList().map(h=>{
+  const zs=Object.entries(S.ziele).filter(([,z])=>z.HandlungsfeldId===h.id),p=avg(ms.filter(m=>hfOf(m)===h.id).map(m=>m.Fortschritt));
+  return`<details open><summary><i class="dot" style="background:${esc(h.Farbe)}"></i><h3>${esc(h.Title)}</h3><span class="num small mut">${p} %</span><div class="bar"><i style="width:${p}%"></i></div></summary>${zs.map(([zid,z])=>{
+   const mm=ms.filter(m=>(m.ZielIds||[]).includes(zid)),zp=zielPct(z);
+   return`<div class="ziel"><h3>${esc(z.Title)}</h3><div class="ind"><span class="mut">${esc(z.Indikator)}: <span class="num">${fnum(z.Ausgangswert)}</span> → <b class="num">${fnum(z.Istwert)}</b> → Ziel <span class="num">${fnum(z.Zielwert)} ${esc(z.Einheit)}</span> bis ${esc(z.Zieljahr)}</span><span class="num small">${zp} %</span><div class="track"><i style="width:${zp}%"></i></div></div>
+   ${mm.map(m=>`<button class="mrow" data-m="${esc(m.id)}"><i class="dot ${ampKey(m)}"></i><span class="t">${esc(m.Title)}</span><div class="bar"><i style="width:${+m.Fortschritt||0}%"></i></div><span class="num small" style="text-align:right">${+m.Fortschritt||0} %</span><span class="who">${esc(m.Verantwortlich)} · ${esc(m.Status)} · bis ${fmt(m.Enddatum)}</span></button>`).join('')||'<p class="small mut">Noch keine Maßnahme verknüpft.</p>'}</div>`}).join('')}</details>`}).join('')}</div></section>`;
+}
+function vListe(){
+ const who=[...new Set(M().map(m=>m.Verantwortlich).filter(Boolean))].sort();
+ const opt=(arr,v,l)=>`<option value="">${l}</option>`+arr.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+ return`<section class="sect"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Maßnahmen</h2><button class="btn pri edit" id="newM">+ Neue Maßnahme</button></div>
+ <div class="filters"><input id="fq" type="search" placeholder="Suchen nach Titel, Einheit, nächstem Schritt" value="${esc(F.q)}" aria-label="Suche">
+ <select id="fhf" aria-label="Handlungsfeld">${opt(hfList().map(h=>[h.id,h.Title]),F.hf,'Alle Handlungsfelder')}</select>
+ <select id="famp" aria-label="Ampel">${opt([['g','Grün'],['y','Gelb'],['r','Rot'],['n','Nicht gestartet']],F.amp,'Alle Ampeln')}</select>
+ <select id="fst" aria-label="Status">${opt(STATUS.map(s=>[s,s]),F.st,'Alle Status')}</select>
+ <select id="fwho" aria-label="Verantwortlich">${opt(who.map(w=>[w,w]),F.who,'Alle Verantwortlichen')}</select></div><div id="tbl"></div></section>`;
+}
+function tbl(){
+ const q=F.q.toLowerCase();
+ const ms=M().filter(m=>(!F.hf||hfOf(m)===F.hf)&&(!F.amp||ampKey(m)===F.amp)&&(!F.st||m.Status===F.st)&&(!F.who||m.Verantwortlich===F.who)&&(!q||[m.Title,m.Organisationseinheit,m.NaechsterSchritt,m.Verantwortlich].join(' ').toLowerCase().includes(q))).sort((a,b)=>sev(a)-sev(b)||String(a.Enddatum).localeCompare(b.Enddatum));
+ $('#tbl').innerHTML=ms.length?`<p class="small mut" style="margin:0 0 6px">${ms.length} Treffer, kritische zuerst</p><table class="stack"><thead><tr><th>Maßnahme</th><th>Handlungsfeld</th><th>Verantwortlich</th><th>Ende</th><th>Status</th><th style="text-align:right">Fortschritt</th><th>Letztes Update</th></tr></thead><tbody>${ms.map(m=>`<tr data-m="${esc(m.id)}" tabindex="0"><td><span style="display:inline-flex;gap:8px;align-items:baseline"><i class="dot ${ampKey(m)}"></i><b style="font-weight:600">${esc(m.Title)}</b></span></td><td>${esc(S.handlungsfelder[hfOf(m)]?.Title||'–')}</td><td>${esc(m.Verantwortlich)}</td><td class="num"${isOver(m)?' style="color:var(--r);font-weight:600"':''}>${fmt(m.Enddatum)}</td><td>${esc(m.Status)}</td><td class="r num">${+m.Fortschritt||0} %</td><td class="num"${isStale(m)?' style="color:var(--y);font-weight:600"':''}>${m.Geaendert?fmt(m.Geaendert):'–'}</td></tr>`).join('')}</tbody></table>`
+  :`<div class="empty">Keine Maßnahme passt zu den Filtern.</div>`;
+}
+function vZeit(){
+ const y0=pd('2025-01-01'),span=pd('2031-01-01')-y0,x=s=>Math.max(0,Math.min(100,(pd(s)-y0)/span*100)),ms=M(),now=x(TODAY);
+ const col={g:'var(--g)',y:'var(--y)',r:'var(--r)',n:'var(--n)'};
+ return`<section class="sect"><h2>Zeitplan 2025 bis 2030</h2><p class="mut">Balken von Start bis Ende, gefüllt nach Fortschritt. Die pinke Linie ist heute.</p>
+ <div class="gantt"><div class="gh"><div>Maßnahme</div><div class="yrs">${[2025,2026,2027,2028,2029,2030].map(y=>`<span>${y}</span>`).join('')}</div></div>
+ ${hfList().map(h=>{const mm=ms.filter(m=>hfOf(m)===h.id).sort((a,b)=>String(a.Startdatum).localeCompare(b.Startdatum));if(!mm.length)return'';
+ return`<div class="gg"><i class="dot" style="background:${esc(h.Farbe)}"></i>${esc(h.Title)}</div>${mm.map(m=>{const l=x(m.Startdatum),w=Math.max(1.2,x(m.Enddatum)-l);
+ return`<button class="gr" data-m="${esc(m.id)}"><span class="l" title="${esc(m.Title)}">${esc(m.Title)}</span><div class="lane"><div class="now" style="left:${now}%"></div><div class="gb" style="--c:${col[ampKey(m)]};left:${l}%;width:${w}%"><i style="width:${+m.Fortschritt||0}%"></i></div></div></button>`}).join('')}`}).join('')}</div></section>`;
+}
+/* ---------- M365-Abbildung ---------- */
+const MAP=[
+ ['Handlungsfelder','handlungsfelder',[['Title','Titel','Einzeilig'],['Verantwortlich','Verantwortlich','Person oder Gruppe'],['Farbe','Farbe','Einzeilig'],['Sortierung','Sortierung','Zahl']]],
+ ['Ziele','ziele',[['Title','Titel','Einzeilig'],['HandlungsfeldId','Handlungsfeld','Nachschlagen → Handlungsfelder'],['Indikator','Indikator','Einzeilig'],['Einheit','Einheit','Auswahl'],['Ausgangswert, Istwert, Zielwert','gleichnamig','Zahl'],['Zieljahr','Zieljahr','Zahl']]],
+ ['Massnahmen','massnahmen',[['Title','Titel','Einzeilig'],['ZielIds','Ziele','Nachschlagen, Mehrfachauswahl → Ziele'],['Verantwortlich','Verantwortlich','Person oder Gruppe'],['Organisationseinheit','Organisationseinheit','Auswahl'],['Startdatum, Enddatum','gleichnamig','Datum'],['Status, Ampel, Prioritaet','gleichnamig','Auswahl'],['Fortschritt','Fortschritt','Zahl 0 bis 100'],['NaechsterSchritt, Bemerkung','gleichnamig','Mehrzeilig'],['Geaendert','LetztesUpdate','Datum, per Flow gesetzt']]],
+ ['Statusberichte','statusberichte',[['MassnahmeId','Massnahme','Nachschlagen → Massnahmen'],['Stichtag','Stichtag','Datum'],['Fortschritt, Ampel','gleichnamig','Zahl, Auswahl'],['Kommentar','Kommentar','Mehrzeilig'],['ErstelltVon','Erstellt von','automatisch']]]];
+const GRAPH=`// Graph-Adapter: gleiche Schnittstelle wie im Prototyp (save, del, Laden).
+// Läuft als SharePoint-Webpart (SPFx) oder Web-App mit Entra-ID-Anmeldung (MSAL).
+class GraphAdapter {
+  constructor(getToken, siteId) {
+    this.token = getToken;
+    this.base = \`https://graph.microsoft.com/v1.0/sites/\${siteId}/lists\`;
+  }
+  async req(url, method = 'GET', body) {
+    const r = await fetch(url, { method, body: body && JSON.stringify(body),
+      headers: { Authorization: 'Bearer ' + await this.token(), 'Content-Type': 'application/json' } });
+    if (!r.ok) throw new Error(method + ' ' + r.status);
+    return r.status === 204 ? null : r.json();
+  }
+  async load(list) {          // z. B. 'Massnahmen'
+    const j = await this.req(\`\${this.base}/\${list}/items?expand=fields&$top=999\`);
+    return j.value.map(i => ({ id: i.id, ...i.fields }));
+  }
+  save(list, id, fields) {    // Nachschlagefelder als ZieleLookupId: [3, 7]
+    return id ? this.req(\`\${this.base}/\${list}/items/\${id}/fields\`, 'PATCH', fields)
+              : this.req(\`\${this.base}/\${list}/items\`, 'POST', { fields });
+  }
+  del(list, id) { return this.req(\`\${this.base}/\${list}/items/\${id}\`, 'DELETE'); }
+}`;
+function vM365(){
+ return`<section class="sect"><h2>Weg in Microsoft 365</h2><p class="mut">Das Datenmodell des Prototyps entspricht vier SharePoint-Listen. Die Oberfläche spricht nur mit einem Adapter, der Speicherort ist austauschbar.</p>
+ <ol class="steps"><li><h3>Listen anlegen</h3><p class="small">SharePoint-Site „Strategiecontrolling“ mit den vier Listen unten. Die CSV-Dateien dienen als Import über „Liste aus Datei erstellen“. Nachschlagefelder danach in der Rasteransicht verknüpfen.</p></li>
+ <li><h3>Pflege und Auswertung</h3><p class="small">Pflege in der Liste oder einer Power App als Teams-Tab. Power Automate erinnert vor Stichtagen und setzt „Geaendert“. Power BI liest die Listen für das Leitungs-Dashboard.</p></li>
+ <li><h3>Diese Oberfläche weiterverwenden</h3><p class="small">Wer diese Ansicht behalten will, hostet sie als SPFx-Webpart in SharePoint und tauscht den Adapter gegen den Graph-Adapter. Im Claude-Artefakt blockiert die Sicherheitsrichtlinie Aufrufe an graph.microsoft.com, deshalb ist er hier nur hinterlegt.</p></li></ol></section>
+ <section class="sect"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Listen und Spalten</h2><div class="row"><button class="btn" data-exp="json">Alles als JSON</button></div></div>
+ <div class="maps">${MAP.map(([n,c,rows])=>`<section><div class="row" style="justify-content:space-between"><h3>Liste „${n}“ <span class="mut small">${Object.keys(S[c]).length} Einträge</span></h3><button class="btn" data-exp="${c}">CSV</button></div>
+ <table><thead><tr><th>Feld im Prototyp</th><th>SharePoint-Spalte</th><th>Typ</th></tr></thead><tbody>${rows.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>
+ <p class="note" id="expnote">CSV mit Semikolon und UTF-8, Nachschlagefelder als Klartext. Wenn der Download nicht angeboten wird, landet der Inhalt in der Zwischenablage.</p></section>
+ <section class="sect"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Graph-Adapter für später</h2><button class="btn" id="cpy">Code kopieren</button></div><pre><code>${esc(GRAPH)}</code></pre>
+ <p class="note">Berechtigung in Entra ID: Sites.Selected auf genau diese Site, delegiert für die angemeldete Person. Rechte steuert dann SharePoint selbst.</p></section>`;
+}
+
+/* ---------- Export ---------- */
+function csv(c){
+ const lk=(col,id)=>S[col][id]?.Title||id,rows=Object.entries(S[c]);
+ const keys=[...new Set(rows.flatMap(([,d])=>Object.keys(d)))];
+ const val=(k,v)=>k==='HandlungsfeldId'?lk('handlungsfelder',v):k==='ZielIds'?(v||[]).map(z=>lk('ziele',z)).join(', '):k==='MassnahmeId'?lk('massnahmen',v):Array.isArray(v)?v.join(', '):v;
+ const q=v=>{const s=String(v??'');return/[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+ return'﻿'+[['ID',...keys].join(';'),...rows.map(([id,d])=>[id,...keys.map(k=>q(val(k,d[k])))].join(';'))].join('\r\n');
+}
+async function exp(c){
+ const data=c==='json'?JSON.stringify(S,null,2):csv(c),filename=c==='json'?'strategiecontrolling.json':`${c}.csv`;
+ if(STANDALONE){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:c==='json'?'application/json':'text/csv;charset=utf-8'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return}
+ try{if(!DL)throw 0;await DL.save({filename,data});toast(`${filename} bereitgestellt`)}
+ catch(e){try{await navigator.clipboard.writeText(data);toast(`${filename}: Inhalt in die Zwischenablage kopiert`)}catch{toast('Export nicht möglich')}}
+}
+
+/* ---------- Detail und Bearbeitung ---------- */
+let openId=null;
+function drawer(id){
+ openId=id;const isNew=!S.massnahmen[id];
+ const m=isNew?{Title:'',ZielIds:[],Verantwortlich:'',Organisationseinheit:'',Startdatum:TODAY,Enddatum:'',Status:'Nicht begonnen',Ampel:'Grün',Fortschritt:0,NaechsterSchritt:'',Prioritaet:'Mittel',Bemerkung:''}:S.massnahmen[id];
+ const reps=Object.entries(S.statusberichte).filter(([,b])=>b.MassnahmeId===id).sort((a,b)=>a[1].Stichtag<b[1].Stichtag?1:-1);
+ const ro=canWrite?'':' disabled';
+ const zl=hfList().map(h=>`<b>${esc(h.Title)}</b>`+Object.entries(S.ziele).filter(([,z])=>z.HandlungsfeldId===h.id).map(([zid,z])=>`<label><input type="checkbox" name="z" value="${esc(zid)}"${(m.ZielIds||[]).includes(zid)?' checked':''}${ro}>${esc(z.Title)}</label>`).join('')).join('');
+ const sel=(n,arr,v)=>`<select name="${n}" id="d-${n}"${ro}>${arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ const amp=(n,v)=>`<div class="seg">${['Grün','Gelb','Rot'].map(a=>`<label><input type="radio" name="${n}" value="${a}"${a===v?' checked':''}${ro}><i class="dot ${AK[a]}"></i>${a}</label>`).join('')}</div>`;
+ $('#drawer').innerHTML=`<div class="scrim" data-close></div><aside class="drawer${canWrite?'':' ro'}" role="dialog" aria-modal="true" aria-labelledby="dt">
+ <div class="dh"><div><p class="small mut" style="margin:0">${isNew?'Neue Maßnahme':esc(S.handlungsfelder[hfOf(m)]?.Title||'')}</p><h2 id="dt">${isNew?'Maßnahme anlegen':esc(m.Title)}</h2></div><button class="btn" data-close aria-label="Schließen">✕</button></div>
+ <form id="mf"><div class="f"><label for="d-Title">Titel</label><input id="d-Title" name="Title" required value="${esc(m.Title)}"${ro}></div>
+ <div class="f"><span class="small" style="font-weight:600;color:var(--mut)">Zahlt ein auf</span><div class="zl">${zl}</div></div>
+ <div class="g2"><div class="f"><label for="d-Verantwortlich">Verantwortlich</label><input id="d-Verantwortlich" name="Verantwortlich" list="wl" value="${esc(m.Verantwortlich)}"${ro}></div>
+ <div class="f"><label for="d-Organisationseinheit">Organisationseinheit</label><input id="d-Organisationseinheit" name="Organisationseinheit" value="${esc(m.Organisationseinheit)}"${ro}></div>
+ <div class="f"><label for="d-Startdatum">Start</label><input type="date" id="d-Startdatum" name="Startdatum" value="${esc(m.Startdatum)}"${ro}></div>
+ <div class="f"><label for="d-Enddatum">Ende</label><input type="date" id="d-Enddatum" name="Enddatum" value="${esc(m.Enddatum)}"${ro}></div>
+ <div class="f"><label for="d-Status">Status</label>${sel('Status',STATUS,m.Status)}</div><div class="f"><label for="d-Prioritaet">Priorität</label>${sel('Prioritaet',PRIO,m.Prioritaet)}</div></div>
+ <fieldset><legend class="small" style="font-weight:600;color:var(--mut);margin-bottom:4px">Ampel</legend>${amp('Ampel',m.Ampel)}</fieldset>
+ <div class="f"><label for="d-Fortschritt">Fortschritt <output id="fo">${+m.Fortschritt||0} %</output></label><input type="range" min="0" max="100" step="5" id="d-Fortschritt" name="Fortschritt" value="${+m.Fortschritt||0}"${ro}></div>
+ <div class="f"><label for="d-NaechsterSchritt">Nächster Schritt</label><input id="d-NaechsterSchritt" name="NaechsterSchritt" value="${esc(m.NaechsterSchritt)}"${ro}></div>
+ <div class="f"><label for="d-Bemerkung">Bemerkung</label><textarea id="d-Bemerkung" name="Bemerkung" rows="2"${ro}>${esc(m.Bemerkung)}</textarea></div>
+ <div class="row edit"><button class="btn pri" type="submit">Speichern</button><button class="btn" type="button" data-close>Abbrechen</button>${isNew?'':'<button class="btn" type="button" id="delA" style="margin-left:auto;color:var(--r)">Löschen</button>'}</div>
+ <div id="delC" class="row" hidden style="margin-top:10px"><span>Maßnahme und ihre Statusberichte löschen?</span><button class="btn" type="button" id="delY" style="color:var(--r)">Ja, löschen</button><button class="btn" type="button" id="delN">Nein</button></div></form>
+ ${isNew?'':`<h3 style="margin:28px 0 8px">Statusberichte</h3>
+ <form id="bf" class="edit" style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)"><div class="g2"><div class="f"><label for="b-d">Stichtag</label><input type="date" id="b-d" name="Stichtag" value="${TODAY}" required></div>
+ <div class="f"><label for="b-p">Fortschritt in %</label><input type="number" id="b-p" name="Fortschritt" min="0" max="100" step="5" value="${+m.Fortschritt||0}" required></div></div>
+ <fieldset><legend class="small" style="font-weight:600;color:var(--mut);margin-bottom:4px">Ampel</legend>${amp('bAmpel',m.Ampel)}</fieldset>
+ <div class="f"><label for="b-k">Kommentar</label><textarea id="b-k" name="Kommentar" rows="2" placeholder="Was ist passiert, was hakt, was kommt als Nächstes?"></textarea></div><button class="btn pri" type="submit">Bericht erfassen</button></form>
+ <ul class="hist">${reps.map(([,b])=>`<li><i class="dot ${AK[b.Ampel]||'n'}"></i><b class="num">${fmt(b.Stichtag)}</b><span class="num small">${+b.Fortschritt||0} %</span><p>${esc(b.Kommentar)} <span class="small mut" data-uid="${esc(b.ErstelltVon||'')}"></span></p></li>`).join('')||'<li class="mut">Noch kein Bericht.</li>'}</ul>`}
+ <datalist id="wl">${[...new Set(M().map(x=>x.Verantwortlich))].map(w=>`<option value="${esc(w)}">`).join('')}</datalist></aside>`;
+ $('#d-Title').focus();names();
+}
+async function names(){
+ if(!usr)return;const els=[...document.querySelectorAll('[data-uid]')].filter(e=>e.dataset.uid);if(!els.length)return;
+ try{const ps=await usr.profiles([...new Set(els.map(e=>e.dataset.uid))]);els.forEach(e=>{const n=ps[e.dataset.uid]?.name;if(n)e.textContent='· '+n})}catch{}
+}
+const close=()=>{$('#drawer').innerHTML='';openId=null};
+async function saveM(f){
+ const fd=new FormData(f),id=openId,old=S.massnahmen[id]||{};
+ const d={...old,Title:fd.get('Title').trim(),ZielIds:fd.getAll('z'),Verantwortlich:fd.get('Verantwortlich').trim(),Organisationseinheit:fd.get('Organisationseinheit').trim(),Startdatum:fd.get('Startdatum'),Enddatum:fd.get('Enddatum'),Status:fd.get('Status'),Prioritaet:fd.get('Prioritaet'),Ampel:fd.get('Ampel')||'Grün',Fortschritt:+fd.get('Fortschritt'),NaechsterSchritt:fd.get('NaechsterSchritt').trim(),Bemerkung:fd.get('Bemerkung').trim()};
+ if(!d.ZielIds.length){toast('Bitte mindestens ein Ziel wählen');return}
+ if(d.Enddatum&&d.Startdatum&&d.Enddatum<d.Startdatum){toast('Ende liegt vor dem Start');return}
+ if(JSON.stringify(d)===JSON.stringify(old)){close();return}
+ d.Geaendert=TODAY;d.GeaendertVon=meId;
+ try{await A.save('massnahmen',id,d);toast('Gespeichert');close()}catch(e){err(e)}
+}
+async function saveB(f){
+ const fd=new FormData(f),id=openId,st=fd.get('Stichtag'),p=Math.max(0,Math.min(100,+fd.get('Fortschritt'))),a=fd.get('bAmpel')||'Grün';
+ const b={MassnahmeId:id,Stichtag:st,Fortschritt:p,Ampel:a,Kommentar:fd.get('Kommentar').trim()||'Ohne Kommentar',ErstelltVon:meId};
+ const m={...S.massnahmen[id],Fortschritt:p,Ampel:a,Geaendert:TODAY,GeaendertVon:meId};
+ if(p===100&&m.Status!=='Abgeschlossen')m.Status='Abgeschlossen';
+ if(m.Status==='Nicht begonnen'&&p>0)m.Status='In Umsetzung';
+ try{await A.save('statusberichte',`${id}-${st}-${Date.now().toString(36)}`,b);await A.save('massnahmen',id,m);toast('Bericht erfasst');drawer(id)}catch(e){err(e)}
+}
+async function delM(){
+ const id=openId;try{for(const[k,b]of Object.entries(S.statusberichte))if(b.MassnahmeId===id)await A.del('statusberichte',k);await A.del('massnahmen',id);toast('Gelöscht');close()}catch(e){err(e)}
+}
+function err(e){if(e&&e.code==='invalid_argument'&&A.mode==='db'){canWrite=false;toast('Keine Schreibrechte. Ansicht ist schreibgeschützt.');render()}else toast(e&&e.code==='quota_exceeded'?'Datenbank ist voll':'Speichern fehlgeschlagen, bitte erneut versuchen')}
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,3200)}
+
+/* ---------- Routing und Ereignisse ---------- */
+const VIEWS={cockpit:vCockpit,baum:vBaum,massnahmen:vListe,zeitplan:vZeit,m365:vM365};
+const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'cockpit'};
+function render(){
+ hero();const r=route();
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('#view').innerHTML=VIEWS[r]();if(r==='massnahmen')tbl();
+ document.body.classList.toggle('ro',!canWrite);
+ if(openId&&!document.activeElement?.closest('.drawer'))drawer(openId);
+}
+function setConn(cls,txt){$('#conn').innerHTML=`<i class="dot ${cls}"></i>${esc(txt)}`}
+addEventListener('hashchange',render);
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.closest('[data-close]'))return close();
+ const hf=t.closest('[data-hf]');if(hf){F.hf=hf.dataset.hf;F.amp=F.st=F.who=F.q='';location.hash='massnahmen';return}
+ const m=t.closest('[data-m]');if(m)return drawer(m.dataset.m);
+ const x=t.closest('[data-exp]');if(x)return exp(x.dataset.exp);
+ if(t.id==='newM')return drawer('m'+Date.now().toString(36));
+ if(t.id==='reset'){S=JSON.parse(JSON.stringify(SEED));try{localStorage.removeItem(LS)}catch{}close();render();return toast('Beispieldaten wiederhergestellt')}
+ if(t.id==='cpy')return navigator.clipboard.writeText(GRAPH).then(()=>toast('Code kopiert'),()=>toast('Kopieren nicht möglich'));
+ if(t.id==='delA'){$('#delC').hidden=false;return}if(t.id==='delN'){$('#delC').hidden=true;return}if(t.id==='delY')return delM();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)close();if(e.key==='Enter'&&e.target.matches('tr[data-m]'))drawer(e.target.dataset.m)});
+document.addEventListener('input',e=>{
+ const t=e.target;if(t.id==='d-Fortschritt')$('#fo').textContent=t.value+' %';
+ const k={fq:'q',fhf:'hf',famp:'amp',fst:'st',fwho:'who'}[t.id];if(k){F[k]=t.value;tbl()}
+});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='mf')saveM(e.target);if(e.target.id==='bf')saveB(e.target)});
+
+if(STANDALONE){setConn('n','Demo-Modus · Änderungen bleiben in diesem Browser');$('#reset').hidden=false}else setConn('n','Demo-Daten · verbinde mit gemeinsamer Datenbank …');
+render();
+
+/* ---------- Gemeinsame Datenbank anbinden ---------- */
+(async()=>{
+ if(STANDALONE)return;
+ try{DL=await claude.use('downloads')}catch{}
+ let db=null;try{db=await claude.use('db')}catch{}
+ try{usr=await claude.use('user');if(usr){meId=(await usr.id())||'';const w=await usr.can('data.write');if(w===false)canWrite=false}}catch{}
+ if(!db){setConn('n','Demo-Daten · nur in diesem Fenster');render();return}
+ const got={};let live=false;
+ const timer=setTimeout(()=>{if(!live)setConn('y','Gemeinsame Datenbank nicht erreichbar · Demo-Daten')},10000);
+ COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{
+  const o={};snap.docs.forEach(d=>o[d.id]=d.data());got[c]={o,cache:snap.metadata.fromCache};
+  if(!COLS.every(k=>got[k]))return;
+  const full=COLS.every(k=>!got[k].cache);
+  if(!live){
+   if(!full)return;clearTimeout(timer);
+   if(!Object.keys(got.massnahmen.o).length&&!Object.keys(got.handlungsfelder.o).length){setConn('y','Gemeinsame Datenbank leer · Demo-Daten');return}
+   live=true;if(A===Demo&&JSON.stringify(S)!==JSON.stringify(SEED))toast('Gemeinsame Daten geladen. Lokale Demo-Änderungen verworfen.');
+   A=DbAdapter(db);
+  }
+  COLS.forEach(k=>S[k]=got[k].o);
+  setConn(canWrite?'g':'y',canWrite?'Gemeinsame Datenbank · live':'Gemeinsame Datenbank · nur Lesen');render();
+ },e=>{clearTimeout(timer);if(!live)setConn('y','Datenbank nicht verfügbar · Demo-Daten')}));
+})();
+}
+</script>
+</body>
+</html>
